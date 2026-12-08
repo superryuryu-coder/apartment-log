@@ -15,7 +15,7 @@ const {data,revision}=JSON.parse(raw);if(!data||typeof data!=='object'||Array.is
 let p=C.seed,pd=C.base;const clean={};
 for(const d of Object.keys(data).sort()){
 const r=data[d];if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<=C.base||previous(d)!==pd||!r||typeof r.confirmed!=='boolean')throw Error('날짜 또는 기록 오류');
-if(!Array.isArray(r.v)||r.v.length!==8||r.v.some((v,i)=>typeof v!=='number'||!Number.isFinite(v)||v<0||(i<4?v>100:v<p[i])))throw Error('검침값 오류');
+if(!Array.isArray(r.v)||r.v.length!==8||r.v.some((v,i)=>typeof v!=='number'||!Number.isFinite(v)||v<0||(i<4?v>100:i>=6&&v<p[i])))throw Error('검침값 오류');
 if(!Array.isArray(r.notes)||r.notes.length!==6||r.notes.some(x=>typeof x!=='string'||x.length>150)||['worker','weather','tank'].some(k=>typeof r[k]!=='string'||r[k].length>80))throw Error('기록 형식 오류');
 let extra={};if(r.confirmed){if(!r.extra||typeof r.extra!=='object')throw Error('실측 확인값 누락');for(const [id,example] of Object.entries(C.extra)){const v=r.extra[id];if(typeof v!=='string'||!v.trim()||v.length>40)throw Error('실측 확인값 누락');if(example==='O'&&!['O','×','X'].includes(v))throw Error('점검 상태 오류');if(example!=='O'&&(!Number.isFinite(Number(v))||Number(v)<0))throw Error('실측값 오류');extra[id]=v}}
 clean[d]={v:r.v,worker:r.worker,weather:r.weather,tank:r.tank,notes:r.notes,confirmed:r.confirmed,extra};p=r.v;pd=d;
