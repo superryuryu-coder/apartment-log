@@ -14,7 +14,17 @@ function navigation(module){
   const warning="return confirm('일지를 이동할까요? 저장하지 않은 입력값은 사라질 수 있습니다.')";
   return '<style>#apartment-log-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px;margin:8px auto 12px;padding:8px;box-sizing:border-box;font:600 14px system-ui}#apartment-log-nav a{display:inline-block;box-sizing:border-box;text-decoration:none;color:#174a88;background:#fff;border:1px solid #174a88;border-radius:8px;padding:10px 12px;line-height:1.4}#apartment-log-nav a:first-of-type{color:#fff;background:#174a88}@media print{#apartment-log-nav{display:none!important}}</style><div id="apartment-log-nav" role="navigation" aria-label="일지 이동"><a href="/?log='+other+'" onclick="'+warning+'">'+label+' 이동 →</a><a href="/?menu=1" onclick="'+warning+'">일지 선택</a><a href="/?menu=1" onclick="if(!confirm(\'로그아웃할까요? 저장하지 않은 입력값은 사라질 수 있습니다.\'))return false;sessionStorage.removeItem(\'log-password\');">로그아웃</a></div>';
 }
+function productionView(html,module){
+  if(module!=='electrical')return html;
+  // Keep the original checkbox in the DOM for existing template scripts,
+  // but disable the optional synthetic-data mode in the operational UI.
+  return html.replace(/<label\b[^>]*>\s*<input\b[^>]*\bid=["']demo["'][^>]*>\s*가상 수치 테스트 모드 \(실제 일지 아님\)\s*<\/label>/i,
+    '<label style="display:none!important" aria-hidden="true"><input id="demo" type="checkbox" disabled></label>')
+    .replace('<p class="muted">테스트 모드에서는 원본 근사값과 방재실 O를 자동 생성합니다. 실제 기록에는 저장되지 않습니다.</p>','')
+    .replace(' 테스트 모드에서는 가상값과 O가 자동 입력됩니다.','');
+}
 function addNavigation(html,module){
+  html=productionView(html,module);
   const nav=navigation(module);
   if(/<body\b[^>]*>/i.test(html))return html.replace(/<body\b[^>]*>/i,tag=>tag+nav);
   if(/<\/body\s*>/i.test(html))return html.replace(/<\/body\s*>/i,tag=>nav+tag);
