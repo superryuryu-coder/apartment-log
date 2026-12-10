@@ -18,9 +18,11 @@ export async function onRequest({request,env}){
   const entries=Object.entries(fields);
   const valid=module==='electrical'?/^(m(?:[0-9]|1[0-3])|ec\d+_\d+|worker|weather|note)$/:/^(v[0-7]|em\d+_\d+_\d+|worker|weather|tank|note[0-5])$/;
   if(entries.length>200||entries.some(([k,v])=>!valid.test(k)||typeof v!=='string'||v.length>2000))return reply({error:'임시저장 항목 오류'},400);
-  if(entries.length)await db.batch(entries.map(([field,value])=>request.method==='PUT'
-   ?db.prepare('INSERT INTO log_draft_fields(module,day,field,value) VALUES(?,?,?,?) ON CONFLICT(module,day,field) DO UPDATE SET value=excluded.value').bind(module,day,field,value)
-   :db.prepare('DELETE FROM log_draft_fields WHERE module=? AND day=? AND field=? AND value=?').bind(module,day,field,value)));
+  if(entries.length){
+   const payload=JSON.stringify(fields);
+   if(request.method==='PUT')await db.prepare("INSERT INTO log_draft_fields(module,day,field,value) SELECT ?,?,key,value FROM json_each(?) WHERE 1 ON CONFLICT(module,day,field) DO UPDATE SET value=excluded.value").bind(module,day,payload).run();
+   else await db.prepare("DELETE FROM log_draft_fields WHERE module=? AND day=? AND EXISTS (SELECT 1 FROM json_each(?) j WHERE j.key=log_draft_fields.field AND j.value=log_draft_fields.value)").bind(module,day,payload).run();
+  }
   return reply({ok:true});
  }catch(e){return reply({error:'임시저장 처리 실패'},500)}
 }
