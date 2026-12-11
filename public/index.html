@@ -43,6 +43,21 @@ function addNavigation(html,module){
   if(/<\/html\s*>/i.test(html))return html.replace(/<\/html\s*>/i,tag=>nav+tag);
   return html+nav;
 }
+// Keep the existing physical table coordinates while leaving printer-safe margins.
+function normalizePrintLayout(html,module){
+  const padding=module==='mechanical'?'7mm 7.5mm':'0';
+  const css='<style id="same-size-a4-print" media="print">'+
+    '@page{size:A4 portrait;margin:5mm}'+
+    'html,body{box-sizing:border-box!important;width:200mm!important;min-width:0!important;max-width:200mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;scale:none!important;zoom:1!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;background:white!important}'+
+    '#app,#apartment-log-nav,.bar,.toolbar{display:none!important}'+
+    'body .page-wrap{box-sizing:border-box!important;width:200mm!important;min-width:0!important;max-width:200mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;scale:none!important;zoom:1!important}'+
+    'body .page,body.show .page{box-sizing:border-box!important;position:relative!important;left:auto!important;top:auto!important;width:200mm!important;min-width:200mm!important;max-width:200mm!important;height:286.8mm!important;min-height:286.8mm!important;max-height:286.8mm!important;margin:0!important;padding:'+padding+'!important;transform:none!important;scale:none!important;zoom:1!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'+
+    'body .page .grid{left:7.5mm!important;top:19.8mm!important;transform:none!important;zoom:1!important}'+
+    'body .page .logo{right:7mm!important;bottom:.8mm!important}'+
+    'body .page .reference-mark{left:7mm!important;right:7mm!important;top:4mm!important}'+
+    '</style>';
+  return /<\/html\s*>/i.test(html)?html.replace(/<\/html\s*>/i,tag=>css+tag):html+css;
+}
 async function openLog(module){
   if(busy)return;
   busy=true;
@@ -52,7 +67,7 @@ async function openLog(module){
     const r=await fetch(module==='mechanical'?'/api/mechanical-template':'/api/template',{headers:{'X-Log-Password':p},cache:'no-store'});
     if(r.status===401){sessionStorage.removeItem(key);menu();throw Error('비밀번호를 다시 입력해 주세요.')}
     if(!r.ok)throw Error('연결 실패 ('+r.status+'): '+(await r.text()).slice(0,200));
-    const h=addNavigation(await r.text(),module);
+    const h=normalizePrintLayout(addNavigation(await r.text(),module),module);
     sessionStorage.setItem(key,p);
     history.replaceState(null,'','/?log='+module);
     document.open();document.write(h);document.close();
