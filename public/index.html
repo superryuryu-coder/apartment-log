@@ -12,7 +12,7 @@ function navigation(module){
   const other=module==='mechanical'?'electrical':'mechanical';
   const label=other==='mechanical'?'기계실 점검일지':'수배전일지';
   const warning="if(window.logDraftNavigate)return window.logDraftNavigate(event,this);return confirm('자동저장 상태를 확인할 수 없습니다. 그래도 이동할까요?')";
-  return '<style>#apartment-log-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px;margin:8px auto 12px;padding:8px;box-sizing:border-box;font:600 14px system-ui}#apartment-log-nav .log-site-brand{flex-basis:100%;color:#174a59;font-weight:800;font-size:17px;letter-spacing:-.5px;margin:0 0 3px}#apartment-log-nav a,#apartment-log-nav button{display:inline-block;box-sizing:border-box;text-decoration:none;color:#174a88;background:#fff;border:1px solid #174a88;border-radius:8px;padding:10px 12px;line-height:1.4}#apartment-log-nav a:first-of-type,#apartment-log-nav button{color:#fff;background:#174a88}#apartment-log-nav button{font:inherit;cursor:pointer;width:auto;margin:0;-webkit-appearance:none;appearance:none}@media print{#apartment-log-nav{display:none!important}}</style><div id="apartment-log-nav" role="navigation" aria-label="일지 이동"><div class="log-site-brand">XI복대자이더스카이</div><button type="button" onclick="window.print()">A4 인쇄</button><a href="/?log='+other+'" onclick="'+warning+'">'+label+' 이동 →</a><a href="/?menu=1" onclick="'+warning+'">일지 선택</a><a href="/?menu=1" data-log-logout="1" onclick="if(window.logDraftNavigate)return window.logDraftNavigate(event,this);if(!confirm(\'자동저장 상태를 확인할 수 없습니다. 그래도 로그아웃할까요?\'))return false;sessionStorage.removeItem(\'log-password\');">로그아웃</a></div>';
+  return '<style>#apartment-log-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px;margin:8px auto 12px;padding:8px;box-sizing:border-box;font:600 14px system-ui}#apartment-log-nav .log-site-brand{flex-basis:100%;color:#174a59;font-weight:800;font-size:17px;letter-spacing:-.5px;margin:0 0 3px}#apartment-log-nav a,#apartment-log-nav button{display:inline-block;box-sizing:border-box;text-decoration:none;color:#174a88;background:#fff;border:1px solid #174a88;border-radius:8px;padding:10px 12px;line-height:1.4}#apartment-log-nav a:first-of-type,#apartment-log-nav button{color:#fff;background:#174a88}#apartment-log-nav button{font:inherit;cursor:pointer;width:auto;margin:0;-webkit-appearance:none;appearance:none} #log-print-help{flex-basis:100%;font:400 13px/1.5 system-ui;color:#354b60;background:#fff;padding:10px;border:1px solid #cbd5db;border-radius:8px}#log-print-help[hidden]{display:none!important}#log-print-help button{display:block;margin-top:8px!important}@media print{#apartment-log-nav{display:none!important}}</style><div id="apartment-log-nav" role="navigation" aria-label="일지 이동"><div class="log-site-brand">XI복대자이더스카이</div><button type="button" id="log-print-button" onclick="window.logPrint()">A4 인쇄</button><a href="/?log='+other+'" onclick="'+warning+'">'+label+' 이동 →</a><a href="/?menu=1" onclick="'+warning+'">일지 선택</a><a href="/?menu=1" data-log-logout="1" onclick="if(window.logDraftNavigate)return window.logDraftNavigate(event,this);if(!confirm(\'자동저장 상태를 확인할 수 없습니다. 그래도 로그아웃할까요?\'))return false;sessionStorage.removeItem(\'log-password\');">로그아웃</a><div id="log-print-help" hidden role="status">아이폰 홈 화면 웹앱 또는 앱 내 브라우저에서는 인쇄창이 열리지 않을 수 있습니다. 입력값을 저장한 후 주소를 복사하여 Safari 앱 주소창에서 열고, A4 인쇄 또는 공유 메뉴의 프린트를 선택하세요.<button type="button" id="log-copy-address">Safari에서 열 주소 복사</button><input id="log-print-address" readonly aria-label="Safari 주소" hidden style="width:100%;box-sizing:border-box"></div></div>';
 }
 function productionView(html,module){
   if(module!=='electrical')return html;
@@ -34,6 +34,36 @@ function addDraftSupport(html,module){
   if(!html.includes(anchor)||!/<script\b[^>]*>\s*const C=/.test(html))return html;
   return html.replace(/<script\b[^>]*>\s*const C=/,tag=>'<script src="/draft.js"><'+'/script>'+tag)
     .replace(anchor,()=>start+hook+(electrical?'render();connect();':'connect();'));
+}
+function printSupport(html){
+  const source=`(function(){
+    const help=document.getElementById("log-print-help");
+    const copy=document.getElementById("log-copy-address");
+    const address=document.getElementById("log-print-address");
+    let started=false;
+    window.addEventListener("beforeprint",()=>{started=true});
+    const media=window.matchMedia("print");
+    if(media.addEventListener)media.addEventListener("change",e=>{if(e.matches)started=true});
+    else if(media.addListener)media.addListener(e=>{if(e.matches)started=true});
+    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    const standalone=navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+    function showHelp(){if(help)help.hidden=false}
+    window.logPrint=function(){
+      if(ios&&standalone){showHelp();return}
+      started=false;
+      try{window.print()}catch(e){showHelp();return}
+      if(ios)setTimeout(()=>{if(!started)showHelp()},1500);
+    };
+    if(copy)copy.onclick=async function(){
+      const url=new URL(location.pathname,location.origin);const module=new URLSearchParams(location.search).get("log");
+      if(module==="electrical"||module==="mechanical")url.searchParams.set("log",module);
+      address.value=url.href;address.hidden=false;
+      try{await navigator.clipboard.writeText(url.href);copy.textContent="복사 완료 · Safari 주소창에 붙여넣기"}catch(e){address.focus();address.select();copy.textContent="위 주소를 길게 눌러 복사하세요"}
+    };
+    if(ios&&standalone)showHelp();
+  })();`;
+  const script="<script>"+source+"<"+"/script>";
+  return /<\\/html\\s*>/i.test(html)?html.replace(/<\\/html\\s*>/i,tag=>script+tag):html+script;
 }
 function addNavigation(html,module){
   html=addDraftSupport(productionView(html,module),module);
@@ -66,7 +96,7 @@ async function openLog(module){
     const r=await fetch(module==='mechanical'?'/api/mechanical-template':'/api/template',{headers:{'X-Log-Password':p},cache:'no-store'});
     if(r.status===401){sessionStorage.removeItem(key);menu();throw Error('비밀번호를 다시 입력해 주세요.')}
     if(!r.ok)throw Error('연결 실패 ('+r.status+'): '+(await r.text()).slice(0,200));
-    const h=normalizePrintLayout(addNavigation(await r.text(),module),module);
+    const h=printSupport(normalizePrintLayout(addNavigation(await r.text(),module),module));
     sessionStorage.setItem(key,p);
     history.replaceState(null,'','/?log='+module);
     document.open();document.write(h);document.close();
