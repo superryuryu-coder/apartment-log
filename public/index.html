@@ -63,7 +63,7 @@ function printSupport(html){
     if(ios&&standalone)showHelp();
   })();`;
   const script="<script>"+source+"<"+"/script>";
-  return /<\\/html\\s*>/i.test(html)?html.replace(/<\\/html\\s*>/i,tag=>script+tag):html+script;
+  return /<\/html\s*>/i.test(html)?html.replace(/<\/html\s*>/i,tag=>script+tag):html+script;
 }
 function addNavigation(html,module){
   html=addDraftSupport(productionView(html,module),module);
