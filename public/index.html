@@ -71,6 +71,43 @@ function printSupport(html){
       address.value=url.href;address.hidden=false;
       try{await navigator.clipboard.writeText(url.href);copy.textContent="복사 완료 · Safari 주소창에 붙여넣기"}catch(e){address.focus();address.select();copy.textContent="위 주소를 길게 눌러 복사하세요"}
     };
+    const module=new URLSearchParams(location.search).get("log");
+    if(["electrical","mechanical"].includes(module)){
+      const test=document.createElement("button");test.type="button";test.textContent="양식 시험 인쇄";
+      const nav=document.getElementById("apartment-log-nav");nav.append(test);
+      const css=document.createElement("style");css.textContent=".log-test-page{display:none!important}@media print{body.log-test-print .page:not(.log-test-page){display:none!important}body.log-test-print .page.log-test-page{display:block!important}body.log-test-print .log-test-page .log-test-label{display:block!important}}";
+      document.head.append(css);
+      function clearTest(){document.querySelector(".log-test-page")?.remove();document.body.classList.remove("log-test-print")}
+      window.addEventListener("afterprint",clearTest);
+      function readConfig(){
+        for(const script of document.scripts){
+          const t=script.textContent,match=/const\\s+C\\s*=\\s*\\{/.exec(t);if(!match)continue;
+          const start=match.index+match[0].lastIndexOf("{");
+          let depth=0,quoted=false,escaped=false;
+          for(let i=start;i<t.length;i++){
+            const c=t[i];
+            if(quoted){if(escaped)escaped=false;else if(c==="\\\\")escaped=true;else if(c==='"')quoted=false;continue}
+            if(c==='"'){quoted=true;continue}
+            if(c==="{")depth++;else if(c==="}"&&--depth===0){try{return JSON.parse(t.slice(start,i+1))}catch(e){break}}
+          }
+        }
+        return null;
+      }
+      test.onclick=function(){
+        if(ios&&standalone){showHelp();return}
+        clearTest();
+        const page=document.querySelector(".page"),cfg=readConfig();
+        if(!page||!cfg||!cfg.extra||(module==="electrical"&&!Array.isArray(cfg.ids))){alert("시험 인쇄 양식을 준비하지 못했습니다.");return}
+        const clone=page.cloneNode(true);clone.classList.add("log-test-page");
+        const keys=module==="electrical"?[...cfg.ids.flat(),...cfg.extra.map(x=>x[0]),"c2_0","c2_2","c2_10","c2_13","c2_20","c1_32","c1_38","c1_44","c1_50","c36_1"]:
+          [...Object.keys(cfg.extra),"m0_7_36","m0_8_36","m0_12_31","m0_13_31","m0_23_40","m0_24_40","m1_2_2","m1_3_2","m1_2_1","m1_3_1","m1_2_3","m1_3_3","m1_2_4","m1_3_4","m0_2_0","m0_2_4","m0_2_12","m0_2_19","m0_2_27","m0_1_35","m0_17_38","m0_25_38","m0_29_38","m0_35_38","m1_2_5","m1_3_5","m0_8_28"];
+        for(const id of keys){const cell=clone.querySelector('[id="'+id+'"]');if(cell)(cell.querySelector("span")||cell).textContent=id==="c2_20"?"날씨:":""}
+        clone.querySelectorAll(".notice,.reference-mark").forEach(el=>el.remove());
+        const label=document.createElement("div");label.className="log-test-label";label.textContent="인쇄 확인용 · 기록 아님";label.style.cssText="position:absolute;top:1mm;left:7mm;right:7mm;text-align:center;font:600 9pt sans-serif;color:#333;z-index:10";clone.append(label);
+        page.after(clone);document.body.classList.add("log-test-print");
+        try{window.print()}catch(e){clearTest();showHelp()}
+      };
+    }
     if(pdfButton)pdfButton.onclick=()=>window.logExportPDF();
     if(ios&&standalone)showHelp();
   })();`;
@@ -100,7 +137,8 @@ function addNavigation(html,module){
 // Keep the existing physical table coordinates while leaving printer-safe margins.
 function normalizePrintLayout(html,module){
   // Retain the existing confirmation-dependent warning, but use a concise label.
-  html=html.replace(/참고값 포함\s*[·ㆍ]\s*실제 설비 점검 미확인\s*[·ㆍ]\s*공식 기록용 아님/g,'미확인 참고용');
+  html=html.replace(/미검침(?=\s*<)/g,'기록 없음');
+  html=html.replace(/참고값 포함\s*[·ㆍ]\s*실제 설비 점검 미확인\s*[·ㆍ]\s*공식 기록용 아님/g,'작성 중 · 참고용');
   const padding=module==='mechanical'?'7mm 7.5mm':'0';
   const css='<style id="reference-mark-layout">body .page .reference-mark{position:absolute!important;top:auto!important;bottom:4mm!important;left:7mm!important;right:56mm!important;color:#333!important;font-size:7pt!important;line-height:1.15!important;text-align:left!important}</style>'+ '<style id="same-size-a4-print" media="print">'+
     '@page{size:A4 portrait;margin:0}'+
