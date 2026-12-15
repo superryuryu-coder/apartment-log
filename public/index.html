@@ -163,7 +163,33 @@ function printSupport(html){
     }
     if(pdfButton)pdfButton.onclick=()=>window.logExportPDF();
     const noticeCss=document.createElement("style");noticeCss.textContent="@media print{body .page .draft-mark{display:none!important}}";document.head.append(noticeCss);
-    if(ios&&standalone)showHelp();
+    // Screen-only organization. Keep legacy controls and their handlers intact.
+    const app=document.getElementById("app"),nav=document.getElementById("apartment-log-nav");
+    if(app&&nav){
+      app.before(nav);
+      const brand=nav.querySelector(".log-site-brand");if(brand)brand.hidden=true;
+      const print=document.getElementById("log-print-button");
+      const legacy=document.getElementById("print");
+      const legacyPreview=document.getElementById("preview");
+      const save=document.getElementById("save");
+      if(pdfButton)pdfButton.hidden=true;
+      if(legacy){if(print)print.hidden=true;legacy.textContent="A4 인쇄 / PDF";}
+      else if(print){print.textContent="A4 인쇄 / PDF";const actions=app.querySelector(".actions,.controls");if(actions)actions.append(print);else app.append(print);}
+      const options=document.createElement("details");options.className="log-extra-options";
+      const summary=document.createElement("summary");summary.textContent="백업 및 기타 설정";options.append(summary);
+      const backup=document.getElementById("backup"),restore=document.getElementById("restore");
+      if(backup)options.append(backup);
+      if(restore)options.append(restore.closest("label")||restore);
+      const test=Array.from(nav.querySelectorAll("button")).find(b=>b.textContent==="양식 시험 인쇄");
+      if(test)options.append(test);
+      if(options.children.length>1)app.append(options);
+      const other=nav.querySelector('a[href*="log="]');if(other)other.hidden=true;
+      const menu=nav.querySelector('a[href*="menu=1"]:not([data-log-logout])');if(menu)menu.textContent="‹ 일지 선택";
+      if(help){help.hidden=true;help.firstChild.textContent="홈 화면 앱에서는 인쇄가 제한될 수 있습니다. Safari에서 같은 일지를 열어 인쇄해 주세요. ";}
+      const style=document.createElement("style");
+      style.textContent="@media screen{#apartment-log-nav{padding:8px 12px!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}#apartment-log-nav [hidden]{display:none!important}#apartment-log-nav a[href*='menu=1']{flex:0 0 auto!important;min-height:36px!important;background:transparent!important;border:0!important;padding:5px 8px!important}#apartment-log-nav a[data-log-logout]{margin-left:auto!important}#apartment-log-nav #log-print-help{flex-basis:100%;font-size:12px!important;line-height:1.5;padding:10px!important}#app .log-extra-options{margin-top:16px!important}#app .actions,#app .controls{display:flex!important;flex-wrap:wrap!important;gap:8px!important}#app .actions button,#app .controls button{flex:1 1 auto;margin:0!important}#app #print,#app #log-print-button{background:#12545a!important;color:#fff!important;border-color:#12545a!important;min-height:44px!important}#app #backup{margin-top:8px!important}}@media print{#apartment-log-nav,#app{display:none!important}}";
+      document.head.append(style);
+    }
   })();`;
   const pdfSource=`window.logExportPDF=()=>window.logPrint();`;
   const script="<script>"+source+pdfSource+"<"+"/script>";
