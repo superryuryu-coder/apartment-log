@@ -58,9 +58,28 @@ function printSupport(html){
       alert("기계실 인쇄 준비 실패: "+(message||"검침값과 전일 기록을 확인해 주세요."));
       return false;
     };
-    window.logPrint=function(){
-      if(!window.logPrepareMechanicalPrint())return;
+    window.logPrint=async function(){
       if(ios&&standalone){showHelp();return}
+      const kind=new URLSearchParams(location.search).get("log");
+      if(["electrical","mechanical"].includes(kind)){
+        const cfg=readMeterConfig();
+        if(!cfg){alert("일지 양식을 불러오지 못했습니다.");return}
+        const prefix=kind==="electrical"?"m":"v";
+        const count=kind==="electrical"?cfg.ids.length:8;
+        const missing=Array.from({length:count},(_,i)=>document.getElementById(prefix+i)).some(el=>!el||!el.value.trim());
+        if(missing){
+          if(confirm("모든 입력값이 입력되지 않았습니다. 그래도 인쇄하시겠습니까?"))printPartialMeter(cfg,kind);
+          return;
+        }
+        const ok=kind==="mechanical"?window.logPrepareMechanicalPrint():typeof window.preview==="function"&&await window.preview();
+        if(!ok){
+          if(confirm("일부 검침값 또는 계산값을 확인할 수 없습니다. 확인 가능한 입력값만 인쇄하시겠습니까?"))printPartialMeter(cfg,kind);
+          return;
+        }
+      }else{
+        const mark=document.getElementById("draftmark");
+        if(mark&&!mark.hidden&&!confirm("모든 입력값이 입력되지 않았거나 저장이 완료되지 않았습니다. 그래도 인쇄하시겠습니까?"))return;
+      }
       started=false;
       try{window.print()}catch(e){showHelp();return}
       if(ios)setTimeout(()=>{if(!started)showHelp()},1500);
@@ -72,6 +91,7 @@ function printSupport(html){
       try{await navigator.clipboard.writeText(url.href);copy.textContent="복사 완료 · Safari 주소창에 붙여넣기"}catch(e){address.focus();address.select();copy.textContent="위 주소를 길게 눌러 복사하세요"}
     };
     const module=new URLSearchParams(location.search).get("log");
+    let readMeterConfig=()=>null,printPartialMeter=()=>{};
     if(["electrical","mechanical"].includes(module)){
       const test=document.createElement("button");test.type="button";test.textContent="양식 시험 인쇄";
       const nav=document.getElementById("apartment-log-nav");nav.append(test);
@@ -93,36 +113,44 @@ function printSupport(html){
         }
         return null;
       }
-      test.onclick=function(){
+      readMeterConfig=readConfig;
+      printPartialMeter=function(cfg,kind,blank=false){
         if(ios&&standalone){showHelp();return}
         clearTest();
-        const page=document.querySelector(".page"),cfg=readConfig();
+        const page=document.querySelector(".page");
         if(!page||!cfg||!cfg.extra||(module==="electrical"&&!Array.isArray(cfg.ids))){alert("시험 인쇄 양식을 준비하지 못했습니다.");return}
         const clone=page.cloneNode(true);clone.classList.add("log-test-page");
         const keys=module==="electrical"?[...cfg.ids.flat(),...cfg.extra.map(x=>x[0]),"c2_0","c2_2","c2_10","c2_13","c2_20","c1_32","c1_38","c1_44","c1_50","c36_1"]:
           [...Object.keys(cfg.extra),"m0_7_36","m0_8_36","m0_12_31","m0_13_31","m0_23_40","m0_24_40","m1_2_2","m1_3_2","m1_2_1","m1_3_1","m1_2_3","m1_3_3","m1_2_4","m1_3_4","m0_2_0","m0_2_4","m0_2_12","m0_2_19","m0_2_27","m0_1_35","m0_17_38","m0_25_38","m0_29_38","m0_35_38","m1_2_5","m1_3_5","m0_8_28"];
         for(const id of keys){const cell=clone.querySelector('[id="'+id+'"]');if(cell)(cell.querySelector("span")||cell).textContent=id==="c2_20"?"날씨:":""}
         clone.querySelectorAll(".notice,.reference-mark").forEach(el=>el.remove());
-        const label=document.createElement("div");label.className="log-test-label";label.textContent="인쇄 확인용 · 기록 아님";label.style.cssText="position:absolute;top:1mm;left:7mm;right:7mm;text-align:center;font:600 9pt sans-serif;color:#333;z-index:10";clone.append(label);
+        if(!blank){
+          const put=(id,val)=>{const c=clone.querySelector('[id="'+id+'"]');if(c)(c.querySelector("span")||c).textContent=val||""};
+          const value=id=>document.getElementById(id)?.value||"";
+          const d=value("date"),date=new Date(d+"T12:00:00Z");
+          const week=Number.isNaN(date.getTime())?"":"일월화수목금토"[date.getUTCDay()];
+          if(kind==="electrical"){
+            cfg.ids.forEach((ids,i)=>put(ids[0],value("m"+i)));
+            put("c2_0",d.slice(0,4));put("c2_2",d?String(Number(d.slice(5,7))):"");put("c2_10",d?Number(d.slice(8))+"일":"");put("c2_13",week);put("c2_20","날씨:"+value("weather"));put("c1_32",value("worker"));put("c36_1",value("note"));
+          }else{
+            ["m0_7_36","m0_8_36","m0_12_31","m0_13_31","m0_23_40","m0_24_40","m1_2_2","m1_3_2"].forEach((id,i)=>put(id,value("v"+i)));
+            put("m0_2_0",d.slice(0,4));put("m0_2_4",d?String(Number(d.slice(5,7))):"");put("m0_2_12",d?Number(d.slice(8))+"일":"");put("m0_2_19",week);put("m0_2_27",value("weather"));put("m0_1_35",value("worker"));put("m0_8_28",value("tank"));
+            ["m0_17_38","m0_25_38","m0_29_38","m0_35_38","m1_2_5","m1_3_5"].forEach((id,i)=>put(id,value("note"+i)));
+          }
+        }else{
+          const label=document.createElement("div");label.className="log-test-label";label.textContent="인쇄 확인용 · 기록 아님";label.style.cssText="position:absolute;top:1mm;left:7mm;right:7mm;text-align:center;font:600 9pt sans-serif;color:#333;z-index:10";clone.append(label);
+        }
         page.after(clone);document.body.classList.add("log-test-print");
         try{window.print()}catch(e){clearTest();showHelp()}
       };
+      test.onclick=()=>printPartialMeter(readConfig(),module,true);
+      const legacy=document.getElementById("print");if(legacy)legacy.onclick=()=>window.logPrint();
     }
     if(pdfButton)pdfButton.onclick=()=>window.logExportPDF();
+    const noticeCss=document.createElement("style");noticeCss.textContent="@media print{body .page .draft-mark{display:none!important}}";document.head.append(noticeCss);
     if(ios&&standalone)showHelp();
   })();`;
-  const pdfSource=`(function(){
-    window.logExportPDF=function(){
-      if(!window.logPrepareMechanicalPrint())return;
-      const page=document.querySelector(".page");
-      if(!page||!page.getBoundingClientRect().width||getComputedStyle(page).display==="none"){alert("일지 미리보기를 먼저 열어 주세요.");return}
-      if(navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches){
-        const help=document.getElementById("log-print-help");if(help)help.hidden=false;
-        alert("Safari에서 일지를 다시 열고 A4 PDF 출력을 선택해 주세요. 인쇄 미리보기의 공유 메뉴에서 PDF로 저장할 수 있습니다.");return;
-      }
-      window.print();
-    };
-  })();`;
+  const pdfSource=`window.logExportPDF=()=>window.logPrint();`;
   const script="<script>"+source+pdfSource+"<"+"/script>";
   return /<\/html\s*>/i.test(html)?html.replace(/<\/html\s*>/i,tag=>script+tag):html+script;
 }
@@ -163,7 +191,8 @@ async function openLog(module){
     const r=await fetch(module==='fire'?'/api/fire-template':module==='mechanical'?'/api/mechanical-template':module==='electrical'?'/api/template':'/api/inspection-template?module='+encodeURIComponent(module),{headers:{'X-Log-Password':p},cache:'no-store'});
     if(r.status===401){sessionStorage.removeItem(key);menu();throw Error('비밀번호를 다시 입력해 주세요.')}
     if(!r.ok)throw Error('연결 실패 ('+r.status+'): '+(await r.text()).slice(0,200));
-    const template=await r.text();
+    let template=await r.text();
+    if(!["electrical","mechanical"].includes(module))template=template.replaceAll("disabled=!complete||dirty||loading||!!inflight","disabled=loading");
     const h=!['electrical','mechanical'].includes(module)?printSupport(addNavigation(template,module)):printSupport(normalizePrintLayout(addNavigation(template,module),module));
     sessionStorage.setItem(key,p);
     history.replaceState(null,'','/?log='+module);
