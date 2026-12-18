@@ -59,10 +59,14 @@ function printSupport(html){
     if(module==="mechanical"){
       const page=document.querySelector(".page");
       const logo=page&&Array.from(page.children).find(el=>el.classList.contains("logo"));
-      const tables=page&&Array.from(page.children).filter(el=>el.tagName==="SECTION"&&el.querySelector(".cell"));
+      const tables=page&&Array.from(page.children).filter(el=>el!==logo&&el.querySelector(".cell"));
       if(logo&&tables&&tables.length){
         const stack=document.createElement("div");
         stack.className="log-mechanical-print-stack";
+        const logoStyle=getComputedStyle(logo),pageStyle=getComputedStyle(page);
+        stack.style.setProperty("--log-preview-right",logoStyle.right==="auto"?"12mm":logoStyle.right);
+        stack.style.setProperty("--log-preview-bottom",logoStyle.bottom==="auto"?"6mm":logoStyle.bottom);
+        stack.style.setProperty("--log-preview-left",pageStyle.paddingLeft||"12.5mm");
         tables[0].before(stack);
         stack.append(...tables,logo);
       }
@@ -237,6 +241,10 @@ function normalizePrintLayout(html,module){
   }
   const padding=module==='mechanical'?'23mm 7.5mm 7mm':'0';
   const logoBottom=module==='mechanical'?'2.8mm':'.8mm';
+  // The logo image contains about 1.5mm of white top padding at its existing 39mm width.
+  // An 8.5mm element gap therefore gives approximately 10mm to the visible logo.
+  const mechanicalStackRules='display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;margin:0!important;padding:0!important;gap:0!important}body .page .log-mechanical-print-stack>:not(.logo){flex:0 0 auto!important;margin:0!important}body .page .log-mechanical-print-stack>.logo{position:static!important;display:block!important;align-self:flex-end!important;flex:0 0 auto!important;margin:8.5mm 0 0 auto!important}';
+  const previewSpacing=module==='mechanical'?'<style id="mechanical-screen-spacing" media="screen">body .page .log-mechanical-print-stack{position:absolute!important;left:var(--log-preview-left,12.5mm)!important;right:var(--log-preview-right,12mm)!important;bottom:var(--log-preview-bottom,6mm)!important;top:auto!important;'+mechanicalStackRules+'</style>':'';
   const css='<style id="reference-mark-layout">body .page .reference-mark{position:absolute!important;top:auto!important;bottom:4mm!important;left:7mm!important;right:56mm!important;color:#333!important;font-size:7pt!important;line-height:1.15!important;text-align:left!important}</style>'+ '<style id="same-size-a4-print" media="print">'+
     '@page{size:A4 portrait;margin:0}'+
     'html,body{box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;scale:none!important;zoom:1!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;background:white!important}'+
@@ -245,12 +253,12 @@ function normalizePrintLayout(html,module){
     'body .page,body.show .page{display:block!important;box-sizing:border-box!important;position:relative!important;left:auto!important;top:auto!important;width:200mm!important;min-width:200mm!important;max-width:200mm!important;height:286.8mm!important;min-height:286.8mm!important;max-height:286.8mm!important;margin:0!important;padding:'+padding+'!important;transform:none!important;scale:none!important;zoom:1!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'+
     'body .page .grid{left:7.5mm!important;top:19.8mm!important;transform:none!important;zoom:1!important}'+
     'body .page .logo{right:7mm!important;bottom:'+logoBottom+'!important}'+
-    (module==='mechanical'?'body .page .log-mechanical-print-stack{position:absolute!important;left:7.5mm!important;right:7mm!important;bottom:'+logoBottom+'!important;top:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;margin:0!important;padding:0!important;gap:0!important}body .page .log-mechanical-print-stack>section{flex:0 0 auto!important;margin:0!important}body .page .log-mechanical-print-stack>.logo{position:static!important;display:block!important;align-self:flex-end!important;flex:0 0 auto!important;margin:10mm 0 0 auto!important}':'')+
+    (module==='mechanical'?'body .page .log-mechanical-print-stack{position:absolute!important;left:7.5mm!important;right:7mm!important;bottom:'+logoBottom+'!important;top:auto!important;'+mechanicalStackRules:'')+
     'body .page .notice.confirmed,body:not(.reference-print) .page .reference-mark:not(#mechanical-print-gap),body .page .reference-mark[hidden]{display:none!important}'+
     (module==='electrical'?'body .page .reference-mark{display:none!important}':'')+
     'html{width:200mm!important;margin:0 auto!important}body{width:200mm!important;margin:5mm auto 0!important}'+
     'body .page-wrap{max-width:200mm!important}'+
-    '</style>';
+    '</style>'+previewSpacing;
   return /<\/html\s*>/i.test(html)?html.replace(/<\/html\s*>/i,tag=>css+tag):html+css;
 }
 async function openLog(module){
