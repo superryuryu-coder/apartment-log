@@ -27,7 +27,7 @@ function navigation(module){
   const other=module==='mechanical'?'electrical':'mechanical';
   const label=other==='mechanical'?'기계실 점검일지':'수배전일지';
   const warning="if(window.logDraftNavigate)return window.logDraftNavigate(event,this);return confirm('자동저장 상태를 확인할 수 없습니다. 그래도 이동할까요?')";
-  return '<style>#apartment-log-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px;margin:8px auto 12px;padding:8px;box-sizing:border-box;font:600 14px system-ui}#apartment-log-nav .log-site-brand{flex-basis:100%;color:#174a59;font-weight:800;font-size:17px;letter-spacing:-.5px;margin:0 0 3px}#apartment-log-nav a,#apartment-log-nav button{display:inline-block;box-sizing:border-box;text-decoration:none;color:#174a88;background:#fff;border:1px solid #174a88;border-radius:8px;padding:10px 12px;line-height:1.4}#apartment-log-nav a:first-of-type,#apartment-log-nav button{color:#fff;background:#174a88}#apartment-log-nav button{font:inherit;cursor:pointer;width:auto;margin:0;-webkit-appearance:none;appearance:none} #log-print-help{flex-basis:100%;font:400 13px/1.5 system-ui;color:#354b60;background:#fff;padding:10px;border:1px solid #cbd5db;border-radius:8px}#log-print-help[hidden]{display:none!important}#log-print-help button{display:block;margin-top:8px!important}@media print{#apartment-log-nav{display:none!important}}</style><div id="apartment-log-nav" role="navigation" aria-label="일지 이동"><div class="log-site-brand">XI복대자이더스카이</div><button type="button" id="log-print-button" onclick="window.logPrint()">A4 인쇄</button><button type="button" id="log-pdf-button">A4 PDF 출력</button><a href="/?log='+other+'" onclick="'+warning+'">'+label+' 이동 →</a><a href="/?menu=1" onclick="'+warning+'">일지 선택</a><a href="/?menu=1" data-log-logout="1" onclick="if(window.logDraftNavigate)return window.logDraftNavigate(event,this);if(!confirm(\'자동저장 상태를 확인할 수 없습니다. 그래도 로그아웃할까요?\'))return false;sessionStorage.removeItem(\'log-password\');">로그아웃</a><div id="log-print-help" hidden role="status">아이폰 홈 화면 웹앱 또는 앱 내 브라우저에서는 인쇄창이 열리지 않을 수 있습니다. 입력값을 저장한 후 주소를 복사하여 Safari 앱 주소창에서 열고, A4 인쇄 또는 공유 메뉴의 프린트를 선택하세요.<button type="button" id="log-copy-address">Safari에서 열 주소 복사</button><input id="log-print-address" readonly aria-label="Safari 주소" hidden style="width:100%;box-sizing:border-box"></div></div>';
+  return '<style>#apartment-log-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px;margin:8px auto 12px;padding:8px;box-sizing:border-box;font:600 14px system-ui}#apartment-log-nav .log-site-brand{flex-basis:100%;color:#174a59;font-weight:800;font-size:17px;letter-spacing:-.5px;margin:0 0 3px}#apartment-log-nav a,#apartment-log-nav button{display:inline-block;box-sizing:border-box;text-decoration:none;color:#174a88;background:#fff;border:1px solid #174a88;border-radius:8px;padding:10px 12px;line-height:1.4}#apartment-log-nav a:first-of-type,#apartment-log-nav button{color:#fff;background:#174a88}#apartment-log-nav button{font:inherit;cursor:pointer;width:auto;margin:0;-webkit-appearance:none;appearance:none} #log-print-help{flex-basis:100%;font:400 13px/1.5 system-ui;color:#354b60;background:#fff;padding:10px;border:1px solid #cbd5db;border-radius:8px}#log-print-help[hidden]{display:none!important}#log-print-help button{display:block;margin-top:8px!important}@media print{#apartment-log-nav{display:none!important}}</style><div id="apartment-log-nav" role="navigation" aria-label="일지 이동"><div class="log-site-brand">XI복대자이더스카이</div><button type="button" id="log-print-button" onclick="window.logPrint()">A4 인쇄</button><a href="/?log='+other+'" onclick="'+warning+'">'+label+' 이동 →</a><a href="/?menu=1" onclick="'+warning+'">일지 선택</a><a href="/?menu=1" data-log-logout="1" onclick="if(window.logDraftNavigate)return window.logDraftNavigate(event,this);if(!confirm(\'자동저장 상태를 확인할 수 없습니다. 그래도 로그아웃할까요?\'))return false;sessionStorage.removeItem(\'log-password\');">로그아웃</a></div>';
 }
 function productionView(html,module){
   if(module!=='electrical')return html;
@@ -52,68 +52,79 @@ function addDraftSupport(html,module){
 }
 function printSupport(html){
   const source=`(function(){
-    const help=document.getElementById("log-print-help");
-    const copy=document.getElementById("log-copy-address");
-    const address=document.getElementById("log-print-address");
-    const pdfButton=document.getElementById("log-pdf-button");
-    let started=false;
-    window.addEventListener("beforeprint",()=>{started=true});
-    const media=window.matchMedia("print");
-    if(media.addEventListener)media.addEventListener("change",e=>{if(e.matches)started=true});
-    else if(media.addListener)media.addListener(e=>{if(e.matches)started=true});
-    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-    const standalone=navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
-    function showHelp(){if(help)help.hidden=false}
-    window.logPrepareMechanicalPrint=function(){
-      if(new URLSearchParams(location.search).get("log")!=="mechanical")return true;
-      // Always refresh the printed values from the current input, not stale preview data.
-      if(typeof window.preview!=="function"){alert("기계실 인쇄 양식을 불러오지 못했습니다. 일지를 다시 열어 주세요.");return false}
-      if(window.preview())return true;
-      const message=document.getElementById("msg")?.textContent?.trim();
-      alert("기계실 인쇄 준비 실패: "+(message||"검침값과 전일 기록을 확인해 주세요."));
-      return false;
-    };
-    window.logPrint=async function(){
-      if(ios&&standalone){showHelp();return}
-      const kind=new URLSearchParams(location.search).get("log");
-      if(["electrical","mechanical"].includes(kind)){
-        const cfg=readMeterConfig();
-        if(!cfg){alert("일지 양식을 불러오지 못했습니다.");return}
-        const prefix=kind==="electrical"?"m":"v";
-        const count=kind==="electrical"?cfg.ids.length:8;
-        const missing=Array.from({length:count},(_,i)=>document.getElementById(prefix+i)).some(el=>!el||!el.value.trim());
-        if(missing){
-          if(confirm("모든 입력값이 입력되지 않았습니다. 그래도 인쇄하시겠습니까?"))printPartialMeter(cfg,kind);
-          return;
-        }
-        const ok=kind==="mechanical"?window.logPrepareMechanicalPrint():typeof window.preview==="function"&&await window.preview();
-        if(!ok){
-          if(confirm("일부 검침값 또는 계산값을 확인할 수 없습니다. 확인 가능한 입력값만 인쇄하시겠습니까?"))printPartialMeter(cfg,kind);
-          return;
-        }
-      }else{
-        const mark=document.getElementById("draftmark");
-        if(mark&&!mark.hidden&&!confirm("모든 입력값이 입력되지 않았거나 저장이 완료되지 않았습니다. 그래도 인쇄하시겠습니까?"))return;
-      }
-      started=false;
-      try{window.print()}catch(e){showHelp();return}
-      if(ios)setTimeout(()=>{if(!started)showHelp()},1500);
-    };
-    if(copy)copy.onclick=async function(){
-      const url=new URL(location.pathname,location.origin);const module=new URLSearchParams(location.search).get("log");
-      if(["electrical","mechanical","fire","elevator","playground","safety","patrol"].includes(module))url.searchParams.set("log",module);
-      address.value=url.href;address.hidden=false;
-      try{await navigator.clipboard.writeText(url.href);copy.textContent="복사 완료 · Safari 주소창에 붙여넣기"}catch(e){address.focus();address.select();copy.textContent="위 주소를 길게 눌러 복사하세요"}
-    };
     const module=new URLSearchParams(location.search).get("log");
-    let readMeterConfig=()=>null,printPartialMeter=()=>{};
-    if(["electrical","mechanical"].includes(module)){
-      const test=document.createElement("button");test.type="button";test.textContent="양식 시험 인쇄";
-      const nav=document.getElementById("apartment-log-nav");nav.append(test);
-      const css=document.createElement("style");css.textContent=".log-test-page{display:none!important}@media print{body.log-test-print .page:not(.log-test-page){display:none!important}body.log-test-print .page.log-test-page{display:block!important}body.log-test-print .log-test-page .log-test-label{display:block!important}}";
-      document.head.append(css);
-      function clearTest(){document.querySelector(".log-test-page")?.remove();document.body.classList.remove("log-test-print")}
-      window.addEventListener("afterprint",clearTest);
+    const meter=["electrical","mechanical"].includes(module);
+    let working=false;
+    function clearTest(){document.querySelector(".log-test-page")?.remove();document.body.classList.remove("log-test-print")}
+    window.addEventListener("afterprint",clearTest);
+    const css=document.createElement("style");
+    css.textContent=".log-test-page{display:none!important}#print{display:none!important}@media print{body.log-test-print .page:not(.log-test-page){display:none!important}body.log-test-print .page.log-test-page{display:block!important}body .page .draft-mark{display:none!important}}";
+    document.head.append(css);
+    function extraConfirmed(kind){
+      return kind==="mechanical"?document.getElementById("confirmed")?.checked===true:
+        typeof confirmed!=="undefined"&&confirmed===true;
+    }
+    function editCell(page,id,value){
+      const cell=Array.from(page.querySelectorAll("[id]")).find(el=>el.id===id);
+      if(cell)(cell.querySelector("span")||cell).textContent=value;
+    }
+    function cleanPage(page,cfg,kind,copy){
+      if(meter&&cfg&&!extraConfirmed(kind)){
+        const ids=kind==="electrical"?cfg.extra.map(x=>x[0]):Object.keys(cfg.extra);
+        for(const id of ids)editCell(page,id,"");
+      }
+      if(meter){
+        for(const cell of page.querySelectorAll(".cell")){
+          if(["미검침","미확인"].includes(cell.textContent.trim()))(cell.querySelector("span")||cell).textContent="";
+        }
+        for(const el of page.querySelectorAll(".notice,.reference-mark")){
+          if(copy)el.remove();else el.style.setProperty("display","none","important");
+        }
+      }
+      if(copy)page.querySelectorAll(".draft-mark").forEach(el=>el.remove());
+      return page;
+    }
+    async function output(page){
+      clearTest();
+      if(typeof window.logA4Output!=="function"){alert("인쇄 모듈을 불러오지 못했습니다. 일지를 다시 열어 주세요.");return}
+      if(window.logA4Mobile){await window.logA4Output(page,module);return}
+      const original=document.querySelector(".page");
+      if(!original){alert("인쇄 양식이 없습니다.");return}
+      page.classList.add("log-test-page");original.after(page);document.body.classList.add("log-test-print");
+      try{await window.logA4Output(page,module)}catch(e){clearTest();alert("인쇄 준비에 실패했습니다: "+e.message)}
+    }
+    window.logPrint=async function(){
+      if(window.logA4Ready?.()){await window.logA4Open();return}
+      if(working)return;working=true;
+      const button=document.getElementById("log-print-button");if(button)button.disabled=true;
+      try{
+        let cfg=null;
+        if(meter){
+          cfg=readConfig();
+          if(!cfg){alert("일지 양식을 불러오지 못했습니다.");return}
+          const prefix=module==="electrical"?"m":"v";
+          const count=module==="electrical"?cfg.ids.length:8;
+          const missing=Array.from({length:count},(_,i)=>document.getElementById(prefix+i)).some(el=>!el||!el.value.trim());
+          const unchecked=!extraConfirmed(module);
+          if((missing||unchecked)&&!confirm("모든 입력값이 입력되지 않았거나 설비 점검 확인이 완료되지 않았습니다. 미입력 및 미확인 참고값은 공란으로 인쇄합니다. 계속하시겠습니까?"))return;
+          if(missing){await printPartialMeter(cfg,module);return}
+          const ok=typeof window.preview==="function"&&await window.preview();
+          if(!ok){
+            if(confirm("일부 검침값 또는 계산값을 확인할 수 없습니다. 확인 가능한 입력값만 인쇄하시겠습니까?"))await printPartialMeter(cfg,module);
+            return;
+          }
+          if(document.getElementById("mechanical-print-gap")&&!document.getElementById("mechanical-print-gap").hidden&&
+            !confirm("전일 기록이 없어 일부 계산값을 공란으로 인쇄합니다. 계속하시겠습니까?"))return;
+        }else{
+          const mark=document.getElementById("draftmark");
+          if(mark&&!mark.hidden&&!confirm("모든 입력값이 입력되지 않았거나 저장이 완료되지 않았습니다. 그래도 인쇄하시겠습니까?"))return;
+        }
+        const page=document.querySelector(".page");
+        if(!page){alert("인쇄 양식을 불러오지 못했습니다.");return}
+        await output(cleanPage(page.cloneNode(true),cfg,module,true));
+      }catch(e){alert("인쇄 준비 실패: "+e.message)}
+      finally{working=false;if(button)button.disabled=false}
+    };
       function readConfig(){
         for(const script of document.scripts){
           const t=script.textContent,match=/const\\s+C\\s*=\\s*\\{/.exec(t);if(!match)continue;
@@ -128,18 +139,16 @@ function printSupport(html){
         }
         return null;
       }
-      readMeterConfig=readConfig;
-      printPartialMeter=function(cfg,kind,blank=false){
-        if(ios&&standalone){showHelp();return}
+      async function printPartialMeter(cfg,kind){
         clearTest();
         const page=document.querySelector(".page");
-        if(!page||!cfg||!cfg.extra||(module==="electrical"&&!Array.isArray(cfg.ids))){alert("시험 인쇄 양식을 준비하지 못했습니다.");return}
+        if(!page||!cfg||!cfg.extra||(module==="electrical"&&!Array.isArray(cfg.ids))){alert("인쇄 양식을 준비하지 못했습니다.");return}
         const clone=page.cloneNode(true);clone.classList.add("log-test-page");
         const keys=module==="electrical"?[...cfg.ids.flat(),...cfg.extra.map(x=>x[0]),"c2_0","c2_2","c2_10","c2_13","c2_20","c1_32","c1_38","c1_44","c1_50","c36_1"]:
           [...Object.keys(cfg.extra),"m0_7_36","m0_8_36","m0_12_31","m0_13_31","m0_23_40","m0_24_40","m1_2_2","m1_3_2","m1_2_1","m1_3_1","m1_2_3","m1_3_3","m1_2_4","m1_3_4","m0_2_0","m0_2_4","m0_2_12","m0_2_19","m0_2_27","m0_1_35","m0_17_38","m0_25_38","m0_29_38","m0_35_38","m1_2_5","m1_3_5","m0_8_28"];
         for(const id of keys){const cell=clone.querySelector('[id="'+id+'"]');if(cell)(cell.querySelector("span")||cell).textContent=id==="c2_20"?"날씨:":""}
         clone.querySelectorAll(".notice,.reference-mark").forEach(el=>el.remove());
-        if(!blank){
+        {
           const put=(id,val)=>{const c=clone.querySelector('[id="'+id+'"]');if(c)(c.querySelector("span")||c).textContent=val||""};
           const value=id=>document.getElementById(id)?.value||"";
           const d=value("date"),date=new Date(d+"T12:00:00Z");
@@ -152,21 +161,31 @@ function printSupport(html){
             put("m0_2_0",d.slice(0,4));put("m0_2_4",d?String(Number(d.slice(5,7))):"");put("m0_2_12",d?Number(d.slice(8))+"일":"");put("m0_2_19",week);put("m0_2_27",value("weather"));put("m0_1_35",value("worker"));put("m0_8_28",value("tank"));
             ["m0_17_38","m0_25_38","m0_29_38","m0_35_38","m1_2_5","m1_3_5"].forEach((id,i)=>put(id,value("note"+i)));
           }
-        }else{
-          const label=document.createElement("div");label.className="log-test-label";label.textContent="인쇄 확인용 · 기록 아님";label.style.cssText="position:absolute;top:1mm;left:7mm;right:7mm;text-align:center;font:600 9pt sans-serif;color:#333;z-index:10";clone.append(label);
         }
-        page.after(clone);document.body.classList.add("log-test-print");
-        try{window.print()}catch(e){clearTest();showHelp()}
-      };
-      test.onclick=()=>printPartialMeter(readConfig(),module,true);
-      const legacy=document.getElementById("print");if(legacy)legacy.onclick=()=>window.logPrint();
+        if(extraConfirmed(kind)){
+          const ids=kind==="electrical"?cfg.extra.map(x=>x[0]):Object.keys(cfg.extra);
+          for(const id of ids)editCell(clone,id,document.getElementById("e"+id)?.value||"");
+        }
+        await output(cleanPage(clone,cfg,kind,true));
+      }
+    // Keep the original button in the DOM for existing template scripts, but show only the navigation print button.
+    const legacy=document.getElementById("print");if(legacy)legacy.onclick=()=>window.logPrint();
+    if(meter&&typeof window.preview==="function"){
+      const original=window.preview;
+      window.preview=function(...args){
+        const finalize=ok=>{
+          if(ok){
+            const page=document.querySelector(".page"),cfg=readConfig();
+            if(page&&cfg)cleanPage(page,cfg,module,false);
+          }
+          return ok;
+        };
+        const result=original.apply(this,args);
+        return result&&typeof result.then==="function"?result.then(finalize):finalize(result);
+      }
     }
-    if(pdfButton)pdfButton.onclick=()=>window.logExportPDF();
-    const noticeCss=document.createElement("style");noticeCss.textContent="@media print{body .page .draft-mark{display:none!important}}";document.head.append(noticeCss);
-    if(ios&&standalone)showHelp();
   })();`;
-  const pdfSource=`window.logExportPDF=()=>window.logPrint();`;
-  const script="<script>"+source+pdfSource+"<"+"/script>";
+  const script='<script src="/print-a4.js?v=20261218"><'+'/script>'+"<script>"+source+"<"+"/script>";
   return /<\/html\s*>/i.test(html)?html.replace(/<\/html\s*>/i,tag=>script+tag):html+script;
 }
 function screenDesign(html){
