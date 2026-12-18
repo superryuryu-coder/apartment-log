@@ -54,6 +54,19 @@ function printSupport(html){
   const source=`(function(){
     const module=new URLSearchParams(location.search).get("log");
     const meter=["electrical","mechanical"].includes(module);
+    // Anchor the mechanical tables to the existing logo location. The group ends at the
+    // same right/bottom coordinates as the original logo, and its natural table height is preserved.
+    if(module==="mechanical"){
+      const page=document.querySelector(".page");
+      const logo=page&&Array.from(page.children).find(el=>el.classList.contains("logo"));
+      const tables=page&&Array.from(page.children).filter(el=>el.tagName==="SECTION"&&el.querySelector(".cell"));
+      if(logo&&tables&&tables.length){
+        const stack=document.createElement("div");
+        stack.className="log-mechanical-print-stack";
+        tables[0].before(stack);
+        stack.append(...tables,logo);
+      }
+    }
     let working=false;
     function clearTest(){document.querySelector(".log-test-page")?.remove();document.body.classList.remove("log-test-print")}
     window.addEventListener("afterprint",clearTest);
@@ -232,6 +245,7 @@ function normalizePrintLayout(html,module){
     'body .page,body.show .page{display:block!important;box-sizing:border-box!important;position:relative!important;left:auto!important;top:auto!important;width:200mm!important;min-width:200mm!important;max-width:200mm!important;height:286.8mm!important;min-height:286.8mm!important;max-height:286.8mm!important;margin:0!important;padding:'+padding+'!important;transform:none!important;scale:none!important;zoom:1!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'+
     'body .page .grid{left:7.5mm!important;top:19.8mm!important;transform:none!important;zoom:1!important}'+
     'body .page .logo{right:7mm!important;bottom:'+logoBottom+'!important}'+
+    (module==='mechanical'?'body .page .log-mechanical-print-stack{position:absolute!important;left:7.5mm!important;right:7mm!important;bottom:'+logoBottom+'!important;top:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;margin:0!important;padding:0!important;gap:0!important}body .page .log-mechanical-print-stack>section{flex:0 0 auto!important;margin:0!important}body .page .log-mechanical-print-stack>.logo{position:static!important;display:block!important;align-self:flex-end!important;flex:0 0 auto!important;margin:10mm 0 0 auto!important}':'')+
     'body .page .notice.confirmed,body:not(.reference-print) .page .reference-mark:not(#mechanical-print-gap),body .page .reference-mark[hidden]{display:none!important}'+
     (module==='electrical'?'body .page .reference-mark{display:none!important}':'')+
     'html{width:200mm!important;margin:0 auto!important}body{width:200mm!important;margin:5mm auto 0!important}'+
