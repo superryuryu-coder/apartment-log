@@ -205,7 +205,8 @@ function normalizePrintLayout(html,module){
   // Retain the existing confirmation-dependent warning, but use a concise label.
   html=html.replace(/미검침(?=\s*<)/g,'');
   html=html.replace(/참고값 포함\s*[·ㆍ]\s*실제 설비 점검 미확인\s*[·ㆍ]\s*공식 기록용 아님/g,'점검 미완료');
-  const padding=module==='mechanical'?'7mm 7.5mm':'0';
+  const padding=module==='mechanical'?'23mm 7.5mm 7mm':'0';
+  const logoBottom=module==='mechanical'?'2.8mm':'.8mm';
   const css='<style id="reference-mark-layout">body .page .reference-mark{position:absolute!important;top:auto!important;bottom:4mm!important;left:7mm!important;right:56mm!important;color:#333!important;font-size:7pt!important;line-height:1.15!important;text-align:left!important}</style>'+ '<style id="same-size-a4-print" media="print">'+
     '@page{size:A4 portrait;margin:0}'+
     'html,body{box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;scale:none!important;zoom:1!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;background:white!important}'+
@@ -213,7 +214,7 @@ function normalizePrintLayout(html,module){
     'body .page-wrap{box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;scale:none!important;zoom:1!important}'+
     'body .page,body.show .page{display:block!important;box-sizing:border-box!important;position:relative!important;left:auto!important;top:auto!important;width:200mm!important;min-width:200mm!important;max-width:200mm!important;height:286.8mm!important;min-height:286.8mm!important;max-height:286.8mm!important;margin:0!important;padding:'+padding+'!important;transform:none!important;scale:none!important;zoom:1!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'+
     'body .page .grid{left:7.5mm!important;top:19.8mm!important;transform:none!important;zoom:1!important}'+
-    'body .page .logo{right:7mm!important;bottom:.8mm!important}'+
+    'body .page .logo{right:7mm!important;bottom:'+logoBottom+'!important}'+
     'body .page .notice.confirmed,body:not(.reference-print) .page .reference-mark:not(#mechanical-print-gap),body .page .reference-mark[hidden]{display:none!important}'+
     'html{width:200mm!important;margin:0 auto!important}body{width:200mm!important;margin:5mm auto 0!important}'+
     'body .page-wrap{max-width:200mm!important}'+
