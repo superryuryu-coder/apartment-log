@@ -168,6 +168,18 @@ function printSupport(html){
         }
         await output(cleanPage(clone,cfg,kind,true));
       }
+    // Safari's own Print command can bypass logPrint. Blank unverified values there too.
+    if(module==="electrical"){
+      window.addEventListener("beforeprint",()=>{
+        if(document.body.classList.contains("log-test-print"))return;
+        const page=document.querySelector(".page"),cfg=readConfig();
+        if(!page||!cfg)return;
+        if(!document.body.classList.contains("show")){
+          for(const id of [...cfg.ids.flat(),...cfg.extra.map(x=>x[0])])editCell(page,id,"");
+        }
+        cleanPage(page,cfg,module,false);
+      });
+    }
     // Keep the original button in the DOM for existing template scripts, but show only the navigation print button.
     const legacy=document.getElementById("print");if(legacy)legacy.onclick=()=>window.logPrint();
     if(meter&&typeof window.preview==="function"){
@@ -204,7 +216,12 @@ function addNavigation(html,module){
 function normalizePrintLayout(html,module){
   // Retain the existing confirmation-dependent warning, but use a concise label.
   html=html.replace(/미검침(?=\s*<)/g,'');
-  html=html.replace(/참고값 포함\s*[·ㆍ]\s*실제 설비 점검 미확인\s*[·ㆍ]\s*공식 기록용 아님/g,'점검 미완료');
+  html=html.replace(/참고값 포함\s*[·ㆍ]\s*실제 설비 점검 미확인\s*[·ㆍ]\s*공식 기록용 아님/g,module==='electrical'?'':'점검 미완료');
+  if(module==='electrical'){
+    // Never include unconfirmed reference values in the printed/previewed form.
+    html=html.replace("$(\'demo\').checked||r.confirmed?r.extra[id]||'미확인':$(\'e\'+id).value||'미확인'","r.confirmed&&!$(\'demo\').checked?(r.extra[id]||''):''");
+    html=html.replace(/(<div\b[^>]*class=["']reference-mark["'][^>]*>)점검 미완료(<\/div>)/g,'$1$2');
+  }
   const padding=module==='mechanical'?'23mm 7.5mm 7mm':'0';
   const logoBottom=module==='mechanical'?'2.8mm':'.8mm';
   const css='<style id="reference-mark-layout">body .page .reference-mark{position:absolute!important;top:auto!important;bottom:4mm!important;left:7mm!important;right:56mm!important;color:#333!important;font-size:7pt!important;line-height:1.15!important;text-align:left!important}</style>'+ '<style id="same-size-a4-print" media="print">'+
@@ -216,6 +233,7 @@ function normalizePrintLayout(html,module){
     'body .page .grid{left:7.5mm!important;top:19.8mm!important;transform:none!important;zoom:1!important}'+
     'body .page .logo{right:7mm!important;bottom:'+logoBottom+'!important}'+
     'body .page .notice.confirmed,body:not(.reference-print) .page .reference-mark:not(#mechanical-print-gap),body .page .reference-mark[hidden]{display:none!important}'+
+    (module==='electrical'?'body .page .reference-mark{display:none!important}':'')+
     'html{width:200mm!important;margin:0 auto!important}body{width:200mm!important;margin:5mm auto 0!important}'+
     'body .page-wrap{max-width:200mm!important}'+
     '</style>';
