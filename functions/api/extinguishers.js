@@ -6,7 +6,7 @@ const string=(v,n)=>typeof v==='string'&&v.length<=n;
 const quarter=v=>typeof v==='string'&&/^20\d{2}-Q[1-4]$/.test(v);
 const day=v=>typeof v==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const month=v=>v===''||typeof v==='string'&&/^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(v);
-const code=v=>v===''||typeof v==='string'&&/^[A-Z]{4}[0-9]{4}$/.test(v);
+const code=v=>v===''||typeof v==='string'&&/^[A-Z]{4}[0-9]{4,5}$/.test(v);
 const periodFor=d=>d.slice(0,4)+'-Q'+Math.ceil(Number(d.slice(5,7))/3);
 function result(p){return fields.some(k=>p[k]==='불량')?'조치 필요':fields.every(k=>p[k])?'정상':'미확인'}
 async function setup(db){
