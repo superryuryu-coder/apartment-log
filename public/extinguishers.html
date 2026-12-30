@@ -45,6 +45,8 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefine
 function refreshCounts(){for(const [id,n] of [['total',rows.length],['normal',rows.filter(r=>statusOf(r)==='정상').length],['action',rows.filter(r=>statusOf(r)==='조치 필요').length],['pending',rows.filter(r=>statusOf(r)==='미확인').length]])$(id).textContent=n}
 function fillSelect(id,list,placeholder){const e=$(id),last=e.value;e.replaceChildren();option(e,'',placeholder);for(const x of [...new Set(list)])option(e,x);if([...e.options].some(o=>o.value===last))e.value=last}
 function lineOf(r){
+ // Verified site-specific line assignment for the refuge-area extinguisher.
+ if(r.zone==='101동'&&r.id===48)return '45라인';
  const loc=r.location||'';
  if(r.zone==='101동'||r.zone==='102동'){
    if(loc.startsWith('좌측 코어'))return '123라인';
