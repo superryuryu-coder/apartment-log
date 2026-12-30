@@ -61,8 +61,8 @@ function choose(id,scroll=false){
  selected=id;dirty=false;edit={...r,inspected:r.inspected||(period===periodFor(today)?today:''),inspector:r.inspector||sessionStorage.getItem('ext-inspector')||'시설팀'};
  for(const k of [...keys,'code','manufactured','notes','completed'])edit[k]=edit[k]||'';
  const box=$('editor');box.replaceChildren();const head=el('div',undefined,'itemhead'),title=el('div');title.append(el('h2',r.id+'번 소화기'),el('p',r.zone+' / '+r.floor+' / '+r.kind,'details'));head.append(title,el('span',statusOf(r),'pill '+classes(r)));box.append(head,el('p',r.location,'current'));
- const fields=el('div',undefined,'row2');fields.append(input('식별번호','code','text',edit.code,'ABCD1234'),input('제조연월','manufactured','month',edit.manufactured),input('점검일','inspected','date',edit.inspected),input('점검자','inspector','text',edit.inspector));box.append(fields);
- $('code').maxLength=8;$('code').autocapitalize='characters';$('code').autocomplete='off';$('code').spellcheck=false;$('code').pattern='[A-Z]{4}[0-9]{4}';
+ const fields=el('div',undefined,'row2');fields.append(input('식별번호','code','text',edit.code,'ABCD12345'),input('제조연월','manufactured','month',edit.manufactured),input('점검일','inspected','date',edit.inspected),input('점검자','inspector','text',edit.inspector));box.append(fields);
+ $('code').maxLength=9;$('code').autocapitalize='characters';$('code').autocomplete='off';$('code').spellcheck=false;$('code').pattern='[A-Z]{4}[0-9]{4,5}';
  const checks=el('div',undefined,'checks');const all=el('button','4개 항목 모두 양호');all.type='button';all.onclick=()=>{if(confirm('4개 항목을 모두 직접 확인했습니까?')){for(const k of keys)edit[k]='양호';dirty=true;updateButtons();say('저장 전 입력값')}};checks.append(all);
  keys.forEach((k,i)=>{const c=el('div',undefined,'check');c.append(el('strong',names[i]));const opts=el('div',undefined,'options');values.forEach(v=>{const b=el('button',v);b.type='button';b.dataset.key=k;b.dataset.value=v;b.onclick=()=>{edit[k]=edit[k]===v?'':v;dirty=true;updateButtons();say('저장 전 입력값')};opts.append(b)});c.append(opts);checks.append(c)});box.append(checks);
  const result=el('div','', 'message');result.id='result';box.append(result);
@@ -74,7 +74,7 @@ function choose(id,scroll=false){
 function updateButtons(){document.querySelectorAll('.options button').forEach(b=>b.setAttribute('aria-pressed',String(edit[b.dataset.key]===b.dataset.value)));$('result').textContent='점검 결과: '+calc(edit)}
 async function saveEdit(){
  if(saving||!edit)return;
- if(edit.code&&!/^[A-Z]{4}[0-9]{4}$/.test(edit.code))return say('식별번호는 영문 4자리 + 숫자 4자리입니다. 예: ABCD1234',true);
+ if(edit.code&&!/^[A-Z]{4}[0-9]{4,5}$/.test(edit.code))return say('식별번호는 영문 4자리 + 숫자 4~5자리입니다. 예: ABCD12345',true);
  if(!edit.inspected||periodFor(edit.inspected)!==period||!edit.inspector.trim())return say('선택한 분기에 해당하는 점검일과 점검자를 입력해 주세요.',true);
  saving=true;const id=selected,submitted={...edit};$('save').disabled=true;$('editor').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=true);say('서버에 저장 중…');
  try{const r=await request('PUT',submitted);const saved={...submitted,result:r.result,updated:r.updated};rows=rows.map(x=>x.id===id?saved:x);edit=saved;sessionStorage.setItem('ext-inspector',saved.inspector);dirty=false;say('서버 저장 완료');refreshCounts();refreshList()}catch(e){say(e.message,true)}finally{saving=false;$('editor').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=false)}
