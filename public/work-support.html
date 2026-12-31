@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>관리사무소 업무지원대시보드 | 시안</title>
+<style>
+:root{--nav:#17283f;--paper:#fff;--canvas:#f3f6fa;--ink:#18283e;--muted:#68788d;--line:#e3e9f0;--blue:#306be1;--teal:#1d8b80;--amber:#a76514;--shadow:0 4px 18px #1a304809}
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",Arial,sans-serif;color:var(--ink);background:var(--canvas);font-size:14px;line-height:1.55}button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:3px solid #779ffc;outline-offset:2px}svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.app{display:grid;grid-template-columns:246px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--nav);color:#e5edf9;padding:27px 18px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:0 5px 28px}.brand-icon{height:44px;width:44px;border-radius:12px;display:grid;place-items:center;background:#3b78ea;box-shadow:0 4px 16px #10234577}.brand-icon svg{width:26px;height:26px}.brand b{font-size:18px;letter-spacing:-.7px;display:block;line-height:1.3}.brand small{font-size:11px;color:#b7c4d6}.nav-label{font-size:11px;font-weight:700;letter-spacing:1.1px;color:#92a4bc;margin:10px 12px 8px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{border:0;background:none;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:9px;color:#bfcce0;font-weight:600}.nav button:hover,.nav button.active{background:#304764;color:#fff}.nav button.active{background:#3268c2}.sidebar-footer{margin-top:auto;padding-top:25px}.local{border:1px solid #40546f;padding:12px;border-radius:10px;color:#d7e2f0;display:flex;gap:9px;align-items:center;font-size:12px}.local svg{color:#91b8ff}.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 30px}.breadcrumb{color:var(--muted);font-size:13px}.breadcrumb strong{color:var(--ink)}.tools{display:flex;align-items:center;gap:16px}.search{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--muted);background:#fafbfd}.search input{border:0;background:none;outline:none;min-width:0;width:176px;color:var(--ink)}.identity{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;white-space:nowrap}.avatar{background:#e8efff;color:#2458b5;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}.wrap{max-width:1440px;margin:auto;padding:31px 30px 36px}.titlebar{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:23px}.eyebrow{font-weight:700;letter-spacing:.9px;color:var(--blue);font-size:12px;margin:0 0 7px}.titlebar h1{font-size:29px;margin:0;letter-spacing:-1.2px;line-height:1.3}.titlebar p{margin:7px 0 0;color:var(--muted)}.demo{display:inline-flex;align-items:center;gap:7px;color:#465d7c;background:#e7eef9;border:1px solid #d0def0;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}.demo:before{content:"";width:7px;height:7px;background:#6e91bc;border-radius:50%}.date{font-size:13px;color:var(--muted);display:block;text-align:right;margin-top:10px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:28px}.metric{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 17px;display:flex;gap:13px;align-items:center;box-shadow:var(--shadow);text-align:left}.metric:hover{border-color:#b5c8e9}.metric .square{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#e9f0ff;color:var(--blue)}.metric:nth-child(2) .square{background:#fff3df;color:#a7681b}.metric:nth-child(3) .square{background:#e4f5f1;color:#168373}.metric:nth-child(4) .square{background:#f0ecfc;color:#7254b8}.metric small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}.metric strong{font-size:25px;line-height:1.2;letter-spacing:-.5px}.metric .unit{color:var(--muted);font-size:12px;margin-left:4px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{font-size:18px;letter-spacing:-.5px;margin:0}.section-head span{font-size:12px;color:var(--muted)}.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:28px}.part{--accent:var(--blue);--tint:#e9effe;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background:var(--paper);overflow:hidden;min-width:0}.part.acc{--accent:var(--amber);--tint:#fff5e4}.part.mgt{--accent:var(--teal);--tint:#e6f6f2}.part-top{padding:20px 18px 13px;display:flex;gap:11px;align-items:center}.part-icon{width:43px;height:43px;background:var(--tint);color:var(--accent);border-radius:11px;display:grid;place-items:center}.part-icon svg{width:24px;height:24px}.part h3{margin:0;font-size:18px;letter-spacing:-.5px}.part-top small{display:block;font-size:12px;color:var(--muted)}.rows{padding:0 18px}.rowbutton{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #edf0f4;background:transparent;padding:11px 0;text-align:left;gap:5px;font-weight:600;letter-spacing:-.2px}.rowbutton:hover{color:var(--accent);background:#f8fafd}.rowbutton:last-child{border-bottom:0}.rowbutton svg{width:15px;height:15px;color:#9da9b9}.rowlabel{display:flex;align-items:center;gap:8px;min-width:0}.tag{font-size:10px;color:var(--accent);font-weight:700;white-space:nowrap;background:var(--tint);border-radius:5px;padding:2px 6px}.part-bottom{padding:12px 18px 18px}.part-bottom button{border:0;border-radius:8px;padding:11px 12px;background:var(--tint);color:var(--accent);width:100%;font-weight:700;display:flex;align-items:center;justify-content:space-between}.bottomgrid{display:grid;grid-template-columns:1.35fr .85fr;gap:15px}.box{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}.box-head{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.box-head h3{margin:0;font-size:16px}.text-btn{background:none;border:0;color:var(--blue);font-size:12px;font-weight:700;padding:4px}.task{padding:13px 18px;border-bottom:1px solid #edf0f4;display:flex;align-items:center;gap:12px}.task:last-child{border-bottom:0}.task-icon{width:33px;height:33px;display:grid;place-items:center;background:#eef3fa;border-radius:8px;color:#547298}.task-icon svg{width:17px;height:17px}.task-desc{flex:1}.task-desc strong{display:block;font-size:13px}.task-desc small{display:block;font-size:11px;color:var(--muted)}.status{padding:4px 8px;border-radius:20px;font-weight:700;font-size:11px;background:#fef1dd;color:#9b5f11;white-space:nowrap}.status.done{background:#e5f5ed;color:#21845d}.status.review{background:#eceffd;color:#555cb0}.quick{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{border:1px solid var(--line);border-radius:9px;background:#f9fbfe;text-align:left;padding:13px;min-height:77px;font-weight:600;display:flex;flex-direction:column;gap:8px}.quick button:hover{border-color:#96b5ea;color:var(--blue)}.quick svg{color:#4877b9}.footer{font-size:12px;color:#7b8798;margin-top:20px;text-align:center}.filter-note{margin:0 0 12px;background:#e9effa;color:#35537c;border-radius:8px;padding:9px 12px}.hidden,.part[hidden],.rowbutton[hidden],.bottomgrid[hidden]{display:none!important}dialog{border:0;padding:0;border-radius:15px;width:min(460px,calc(100% - 28px));box-shadow:0 24px 90px #192d5366;color:var(--ink)}dialog::backdrop{background:#12284375}.dialog-top{padding:22px 23px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.dialog-top h2{font-size:20px;margin:0}.close{background:#f0f3f8;border:0;border-radius:9px;padding:6px;display:grid;place-items:center}.dialog-body{padding:22px 23px}.dialog-body p{margin:0 0 14px;color:var(--muted)}.preview-list{display:flex;flex-direction:column;gap:8px}.preview-item{padding:12px 13px;background:#f4f7fb;border-radius:8px;color:#344962;font-size:13px}.dialog-foot{padding:15px 23px;border-top:1px solid var(--line);color:#6f7e91;font-size:12px}.menu-toggle{display:none}
+@media(max-width:1100px){.app{grid-template-columns:213px minmax(0,1fr)}.wrap{padding:25px 20px}.topbar{padding:0 20px}.parts{gap:10px}.part-top,.rows,.part-bottom{padding-left:13px;padding-right:13px}.metric{padding:14px 11px;gap:9px}.metric .square{width:36px;height:36px}}
+@media(max-width:860px){.app{display:block}.sidebar{position:static;height:auto;padding:15px 15px 7px}.brand{padding:0 0 12px}.brand-icon{width:36px;height:36px}.brand b{font-size:16px}.brand small{display:none}.nav-label,.sidebar-footer,.nav.secondary{display:none}.nav{flex-direction:row;overflow-x:auto;gap:5px;padding-bottom:8px}.nav button{white-space:nowrap;padding:9px 12px;font-size:12px}.nav button svg{width:17px;height:17px}.topbar{height:auto;min-height:58px;padding:10px 16px;flex-wrap:wrap}.breadcrumb{font-size:12px}.tools{gap:10px}.identity{display:none}.search input{width:140px}.wrap{padding:21px 16px}.titlebar h1{font-size:25px}.metrics{grid-template-columns:repeat(2,1fr);gap:9px}.parts{grid-template-columns:1fr 1fr}.part:last-child{grid-column:1/-1}.bottomgrid{grid-template-columns:1fr}.date{font-size:11px}}
+@media(max-width:550px){.topbar .tools{width:100%}.search{width:100%}.search input{flex:1;width:auto}.titlebar{align-items:flex-start;flex-direction:column;margin-bottom:16px}.titlebar h1{font-size:24px}.titlebar p{font-size:12px}.titlebar aside{display:flex;align-items:center;gap:10px}.date{margin:0}.metrics{margin-bottom:22px}.metric{padding:12px;gap:8px}.metric small{font-size:11px}.metric strong{font-size:23px}.parts{grid-template-columns:1fr;gap:12px;margin-bottom:22px}.part:last-child{grid-column:auto}.part-top{padding:17px 17px 12px}.rows,.part-bottom{padding-left:17px;padding-right:17px}.rowbutton{padding:13px 0}.section-head span{font-size:11px}.footer{font-size:11px}.nav button{padding:9px}.task{padding:12px}.task-desc small{font-size:10px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M16 13h1M16 17h1"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></symbol>
+<symbol id="tool" viewBox="0 0 24 24"><path d="M14 7a5.5 5.5 0 0 0-7-5l3 3-1 4-4 1-3-3a5.5 5.5 0 0 0 7 7l7 7a2 2 0 0 0 3-3l-7-7a5.5 5.5 0 0 0 2-4Z"/></symbol>
+<symbol id="ledger" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h3M15 15h1M8 18h3M15 18h1"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6M19 14a5 5 0 0 1 3 5v2"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-2 3 2 2-1 3 3 2 3-1 2 4 3-2 1-3 3-1-1-3-3-2-1-4z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M6 17H3V8h18v9h-3M7 14h10v7H7zM17 11h1"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v12h14V9M9 13h6"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-3 7-8 9-5-2-8-4-8-9V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<div class="app"><aside class="sidebar">
+<div class="brand"><div class="brand-icon"><svg><use href="#building"/></svg></div><div><b>관리사무소<br>업무지원</b><small>OFFICE WORKSPACE</small></div></div>
+<a style="display:block;padding:8px 12px;margin-bottom:4px;color:#e4efff;text-decoration:none;border:1px solid #40546f;border-radius:8px;font-size:12px" href="/?menu=1">‹ 기존 일지 선택</a>
+<div class="nav-label">업무 메뉴</div>
+<nav class="nav" aria-label="주요 메뉴">
+<button class="active" data-filter="all"><svg><use href="#home"/></svg>대시보드</button>
+<button data-filter="facility"><svg><use href="#tool"/></svg>시설파트</button>
+<button data-filter="accounting"><svg><use href="#ledger"/></svg>회계파트</button>
+<button data-filter="management"><svg><use href="#people"/></svg>관리파트</button>
+</nav>
+<div class="nav-label">공통 기능</div>
+<nav class="nav secondary"><button data-open="문서함"><svg><use href="#file"/></svg>통합 문서함</button><button data-open="결재함"><svg><use href="#check"/></svg>결재 관리</button><button data-open="신규 서식 등록"><svg><use href="#add"/></svg>서식 관리</button><button data-open="시스템 관리"><svg><use href="#settings"/></svg>시스템 관리</button></nav>
+<div class="sidebar-footer"><div class="local"><svg><use href="#shield"/></svg><div>업무지원 UI 시안<br><small style="opacity:.7">실제 서버·데이터 미연결</small></div></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="breadcrumb">홈 <span aria-hidden="true">›</span> <strong id="crumb">대시보드</strong></div><div class="tools"><label class="search"><svg><use href="#search"/></svg><input id="searchInput" type="search" placeholder="문서·업무 메뉴 검색" aria-label="문서·업무 메뉴 검색"></label><div class="identity"><span class="avatar">관</span>관리자 시안</div></div></header>
+<div class="wrap">
+<div class="titlebar"><div><p class="eyebrow">업무 통합 대시보드</p><h1 id="mainTitle">오늘의 관리 업무</h1><p>시설점검부터 신청서, 결재문서까지 한 곳에서 관리하세요.</p></div><aside><span class="demo">UI 시안 · 가상 데이터</span><span class="date" id="today"></span></aside></div>
+<div class="metrics" aria-label="예시 업무 현황">
+<button class="metric" data-open="오늘의 점검"><span class="square"><svg><use href="#check"/></svg></span><span><small>오늘 점검</small><strong>5</strong><span class="unit">건</span></span></button>
+<button class="metric" data-open="미처리 업무"><span class="square"><svg><use href="#clock"/></svg></span><span><small>미처리 업무</small><strong>3</strong><span class="unit">건</span></span></button>
+<button class="metric" data-open="결재함"><span class="square"><svg><use href="#file"/></svg></span><span><small>결재 대기</small><strong>2</strong><span class="unit">건</span></span></button>
+<button class="metric" data-open="문서함"><span class="square"><svg><use href="#archive"/></svg></span><span><small>이번 달 문서</small><strong>28</strong><span class="unit">건</span></span></button>
+</div>
+<div class="section-head"><h2 id="sectionTitle">파트별 업무</h2><span>업무 유형에 따라 바로 접근</span></div>
+<div class="filter-note hidden" id="filterNote" aria-live="polite"></div>
+<section class="parts" id="parts">
+<article class="part" data-part="facility">
+<div class="part-top"><span class="part-icon"><svg><use href="#tool"/></svg></span><div><h3>시설파트</h3><small>정기 검침 · 안전 점검</small></div></div>
+<div class="rows">
+<button class="rowbutton" data-open="일일 검침·점검"><span class="rowlabel">일검침·일일점검 <span class="tag">매일</span></span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="월간 검침·점검"><span class="rowlabel">월검침·월간점검 <span class="tag">매월</span></span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="분기 점검"><span class="rowlabel">분기검침·소화기 점검 <span class="tag">분기</span></span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="반기 점검"><span class="rowlabel">반기검침·점검 <span class="tag">반기</span></span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="연간 점검"><span class="rowlabel">연간 검침·점검 <span class="tag">연간</span></span><svg><use href="#right"/></svg></button>
+</div><div class="part-bottom"><button data-open="시설파트 전체">시설 업무 전체 보기 <svg><use href="#right"/></svg></button></div>
+</article>
+<article class="part acc" data-part="accounting">
+<div class="part-top"><span class="part-icon"><svg><use href="#ledger"/></svg></span><div><h3>회계파트</h3><small>품의 · 기안 · 내부 결재</small></div></div>
+<div class="rows">
+<button class="rowbutton" data-open="품의서"><span class="rowlabel">품의서 작성</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="기안서"><span class="rowlabel">기안서 작성</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="지출 관련 문서"><span class="rowlabel">지출 관련 문서</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="구매·수리 요청"><span class="rowlabel">구매·수리 요청</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="결재함"><span class="rowlabel">결재 대기·완료 문서</span><svg><use href="#right"/></svg></button>
+</div><div class="part-bottom"><button data-open="회계파트 전체">회계 업무 전체 보기 <svg><use href="#right"/></svg></button></div>
+</article>
+<article class="part mgt" data-part="management">
+<div class="part-top"><span class="part-icon"><svg><use href="#people"/></svg></span><div><h3>관리파트</h3><small>입주민 신청 · 접수 관리</small></div></div>
+<div class="rows">
+<button class="rowbutton" data-open="차량 등록"><span class="rowlabel">차량 등록 신청서</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="전기차 충전 신청"><span class="rowlabel">전기차 충전 신청서</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="커뮤니티 신청"><span class="rowlabel">커뮤니티 이용 신청서</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="RFID 발급"><span class="rowlabel">RFID 발급 신청서</span><svg><use href="#right"/></svg></button>
+<button class="rowbutton" data-open="민원 접수"><span class="rowlabel">민원 접수·처리</span><svg><use href="#right"/></svg></button>
+</div><div class="part-bottom"><button data-open="관리파트 전체">관리 업무 전체 보기 <svg><use href="#right"/></svg></button></div>
+</article>
+</section>
+<div class="bottomgrid" id="bottomgrid">
+<section class="box"><div class="box-head"><h3>오늘의 업무 현황 <small style="font-weight:400;color:var(--muted);font-size:11px">예시</small></h3><button class="text-btn" data-open="문서함">전체 보기 ›</button></div>
+<div class="task"><span class="task-icon"><svg><use href="#tool"/></svg></span><div class="task-desc"><strong>수배전 설비 일일점검</strong><small>시설파트 · 일일점검</small></div><span class="status">미작성</span></div>
+<div class="task"><span class="task-icon"><svg><use href="#tool"/></svg></span><div class="task-desc"><strong>기계실 설비 일일점검</strong><small>시설파트 · 일일점검</small></div><span class="status done">작성 완료</span></div>
+<div class="task"><span class="task-icon"><svg><use href="#ledger"/></svg></span><div class="task-desc"><strong>시설 보수 구매 품의서</strong><small>회계파트 · 결재 문서</small></div><span class="status review">결재 대기</span></div>
+</section>
+<section class="box"><div class="box-head"><h3>공통 바로가기</h3><span style="color:var(--muted);font-size:12px">문서 관리</span></div><div class="quick">
+<button data-open="신규 서식 등록"><svg><use href="#add"/></svg>신규 서식 등록</button>
+<button data-open="문서함"><svg><use href="#archive"/></svg>통합 문서함</button>
+<button data-open="인쇄"><svg><use href="#print"/></svg>인쇄·PDF 출력</button>
+<button data-open="시스템 관리"><svg><use href="#settings"/></svg>사용자·백업 관리</button></div></section>
+</div>
+<div class="footer">화면 구성 확인용 · 사이트의 기존 일지 및 저장 데이터와 연결되지 않습니다. 모든 수치는 가상 예시입니다. 저장·인쇄·결재 기능은 미구현 상태입니다.</div>
+</div></main></div>
+<dialog id="detail"><div class="dialog-top"><h2 id="dialogTitle">업무 미리보기</h2><button class="close" id="closeDialog" aria-label="닫기"><svg><use href="#x"/></svg></button></div><div class="dialog-body"><p>메인화면 시안입니다. 이 메뉴를 선택하면 아래 기능으로 연결할 예정입니다.</p><div class="preview-list" id="previewList"></div></div><div class="dialog-foot">실제 자료를 입력하거나 저장하지 않습니다.</div></dialog>
+<script>
+const names={facility:"시설파트",accounting:"회계파트",management:"관리파트",all:"대시보드"};
+const details={
+"일일 검침·점검":["수배전설비 점검일지","기계실 설비 점검일지","방화관리 및 시설물 일일점검"],
+"월간 검침·점검":["월별 검침 기록","월간 안전 점검표","지난달 기록 및 누계 비교"],
+"분기 점검":["소화기 분기 점검일지","분기별 설비 점검표","미점검·불량·교체 대상 집계"],
+"반기 점검":["반기별 점검 목록","점검 일정 및 결과","반기 종합 보고서"],
+"연간 점검":["연간 점검 계획","연간 검침 및 점검 결과","연간 이력 검색"],
+"품의서":["품의 내용·금액·근거 첨부","결재선 및 진행상태","A4 품의서 출력"],
+"기안서":["제목·내용·작성자","첨부자료 및 결재선","기안 문서번호와 인쇄"],
+"차량 등록":["차량·동호 정보 입력","신청 및 승인·처리 이력","A4 신청서 및 차량 명부"],
+"전기차 충전 신청":["신청 항목 입력","담당자 확인·처리 이력","신청서 출력"],
+"커뮤니티 신청":["이용시설 및 신청 항목","접수 상태와 이력","신청서 출력"],
+"RFID 발급":["신청서 작성","직원 확인·발급 이력","신청서 출력"],
+"민원 접수":["민원 유형 및 접수","담당자·현장 사진·조치 결과","완료·이력 검색"],
+"신규 서식 등록":["빈 한글·엑셀 서식 분석","입력항목·계산식 설정 불러오기","미리보기 검증 후 승인"],
+"문서함":["날짜·파트·문서 유형별 검색","작성·완료 문서 조회","문서 이력 및 출력"],
+"결재함":["결재 대기 문서","승인·반려 이력","권한별 문서 조회"],
+"인쇄":["기존 A4 양식 미리보기","PDF 생성 및 프린터 출력","출력 결과 비교"],
+"시스템 관리":["직원별 계정 및 권한","저장공간 및 백업","복구·접속 기록"],
+"시설파트 전체":["일·월·분기·반기·연간 점검","미완료 업무 및 점검기록 검색"],
+"회계파트 전체":["품의·기안·지출 문서","결재대기 및 완료 목록"],
+"관리파트 전체":["차량·전기차 충전·커뮤니티·RFID","민원 접수 및 처리 이력"],
+"오늘의 점검":["오늘 예정된 점검 목록","미완료 항목과 담당자 확인"],
+"미처리 업무":["작성·검토·처리 대기 목록","담당자별 진행상황"]
+};
+document.querySelector("#today").textContent=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"long",day:"numeric",weekday:"short"}).format(new Date());
+let filter="all";
+const input=document.querySelector("#searchInput"), note=document.querySelector("#filterNote");
+function apply(){const q=input.value.trim().toLowerCase();let count=0;document.querySelectorAll(".part").forEach(p=>{const partAllowed=filter==="all"||p.dataset.part===filter;let found=false;const category=names[p.dataset.part].toLowerCase().includes(q);p.querySelectorAll(".rowbutton").forEach(b=>{const match=partAllowed&&(!q||category||b.textContent.toLowerCase().includes(q));b.hidden=!match;if(match){count++;found=true}});p.hidden=!found});document.querySelector("#bottomgrid").hidden=!!q||filter!=="all";note.classList.toggle("hidden",!q);note.textContent=q?(count?"검색 결과 "+count+"개 메뉴":"검색된 업무 메뉴가 없습니다."):"";document.querySelector("#parts").style.gridTemplateColumns=filter!=="all"?"minmax(0, min(100%, 520px))":""}
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;input.value="";document.querySelectorAll("[data-filter]").forEach(n=>n.classList.toggle("active",n===b));document.querySelector("#crumb").textContent=names[filter];document.querySelector("#mainTitle").textContent=filter==="all"?"오늘의 관리 업무":names[filter]+" 업무";apply()}));
+input.addEventListener("input",()=>{if(filter!=="all"){filter="all";document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));document.querySelector("#crumb").textContent=names.all;document.querySelector("#mainTitle").textContent="오늘의 관리 업무"}apply()});
+const dialog=document.querySelector("#detail");
+document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{let key=b.dataset.open;document.querySelector("#dialogTitle").textContent=key;const list=document.querySelector("#previewList");list.replaceChildren();(details[key]||["문서 작성 화면","담당자·작성일·처리 상태","기존 양식 출력 및 이력 확인"]).forEach(t=>{const d=document.createElement("div");d.className="preview-item";d.textContent=t;list.append(d)});dialog.showModal()}));
+document.querySelector("#closeDialog").addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+</script></body></html>
